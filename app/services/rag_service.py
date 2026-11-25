@@ -1,14 +1,22 @@
 from app.retrieval.retriever import retrieve
 from app.retrieval.indexer import build_index
-from app.services.llm_service import ask_llm
+from app.services.llm_service import (
+    ask_llm,
+    rewrite_query,
+)
 from app.prompts.prompts import RAG_SYSTEM_PROMPT
 
 async def ask_with_rag(
     question: str
 ) -> dict:
 
+    retrieval_question = await rewrite_query(question)
+
+    print(f"[RAG] Original question: {question}")
+    print(f"[RAG] Rewritten question: {retrieval_question}")
+
     results = await retrieve(
-        question=question
+        question=retrieval_question
     )
 
     for result in results:

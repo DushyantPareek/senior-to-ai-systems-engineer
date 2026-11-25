@@ -1,22 +1,37 @@
 [
   {
     "question": "What is an API?",
-    "expected_document": "api-guide.txt"
+    "expected_document": "api-guide.txt",
+    "relevant_chunks": [0]
   },
   {
     "question": "Explain dependency injection.",
-    "expected_document": "dependency-injection.txt"
+    "expected_document": "dependency-injection.txt",
+    "relevant_chunks": [0]
   },
   {
-    "question": "What HTTP method is used to update data?",
-    "expected_document": "api-guide.txt"
+    "question": "Which HTTP verb modifies an existing resource?",
+    "expected_document": "api-guide.txt",
+    "relevant_chunks": [2, 3]
   },
   {
     "question": "How does a server indicate that an HTTP request succeeded?",
-    "expected_document": "api-guide.txt"
+    "expected_document": "api-guide.txt",
+    "relevant_chunks": [5, 6]
+  },
+  {
+    "question": "What is the difference between an API and a REST API?",
+    "expected_document": "api-guide.txt",
+    "relevant_chunks": [0]
+  },
+  {
+    "question": "Which Python framework is used to build APIs?",
+    "expected_document": "fastapi-guide.txt",
+    "relevant_chunks": [0]
   },
   {
     "question": "How do I bake a chocolate cake?",
-    "expected_document": null
+    "expected_document": null,
+    "relevant_chunks": []
   }
 ]

@@ -4,6 +4,7 @@ import time
 from app.config import settings
 from app.prompts.prompts import (
     SYSTEM_PROMPT,
+    QUERY_REWRITE_SYSTEM_PROMPT,
     build_prompt
 )
 
@@ -23,6 +24,17 @@ class LLMResponseError(LLMServiceError):
     pass
 
 OLLAMA_GENERATE_URL = f"{settings.ollama_url}/api/generate"
+
+QUERY_REWRITE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "rewritten_question": {
+            "type": "string"
+        }
+    },
+    "required": ["rewritten_question"],
+    "additionalProperties": False
+}
 
 
 async def ask_llm(question: str, 
@@ -88,6 +100,67 @@ async def ask_llm(question: str,
             f"Ollama returned HTTP "
             f"{exc.response.status_code}"
         ) from exc
+
+
+
+async def rewrite_query(question: str) -> str:
+    payload = {
+        "model": "qwen3:4b",
+        "system": QUERY_REWRITE_SYSTEM_PROMPT,
+        "prompt": question,
+        "stream": False,
+        "think": False,
+        "format": QUERY_REWRITE_SCHEMA,
+        "options": {
+            "num_predict": 100
+        }
+    }
+
+    try:
+        async with httpx.AsyncClient(
+            timeout=120.0
+        ) as client:
+
+            response = await client.post(
+                OLLAMA_GENERATE_URL,
+                json=payload
+            )
+
+            response.raise_for_status()
+
+            result = response.json()
+
+        response_text = result.get("response", "")
+
+        if not response_text:
+            return question
+
+        parsed_response = json.loads(response_text)
+
+        rewritten_question = (
+            parsed_response.get("rewritten_question", "")
+            .strip()
+        )
+
+        if not rewritten_question:
+            return question
+
+        return rewritten_question
+
+    except (
+        httpx.ConnectError,
+        httpx.ReadTimeout,
+        httpx.HTTPStatusError,
+        json.JSONDecodeError,
+        KeyError,
+        TypeError,
+    ) as exc:
+
+        print(f"[Query Rewrite] Failed: {exc}")
+        print("[Query Rewrite] Using original question.")
+
+        return question
+
 
 
 async def stream_llm(question: str):
